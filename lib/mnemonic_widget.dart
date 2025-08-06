@@ -1,7 +1,5 @@
-import 'package:bb_mobile/core/themes/app_theme.dart';
-import 'package:bb_mobile/core/widgets/buttons/button.dart';
-import 'package:bb_mobile/core/widgets/inputs/text_input.dart';
-import 'package:bb_mobile/core/widgets/text/text.dart';
+export 'package:bip39_mnemonic/bip39_mnemonic.dart';
+
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -104,63 +102,48 @@ class _MnemonicWidgetState extends State<MnemonicWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16),
-      child: Column(
-        children: [
-          if (widget.allowMultipleMnemonicLength) ...[
-            MnemonicLengthDropdown(
-              value: length,
-              onChanged: changeMnemonicLength,
-            ),
-            const Gap(16),
-          ],
-
-          MnemonicSentenceWidget(
-            words: words,
-            language: widget.language,
-            onWordChanged: updateMnemonic,
-            allowAutoFillWords: widget.allowAutoFillWords,
+    return Column(
+      children: [
+        if (widget.allowMultipleMnemonicLength) ...[
+          MnemonicLengthDropdown(
+            value: length,
+            onChanged: changeMnemonicLength,
           ),
-
-          if (widget.allowPassphrase) ...[
-            const Gap(16),
-            SingleLineTextWidget(
-              label: 'Passphrase',
-              hint: 'Optional Passphrase',
-              value: passphrase,
-              onChanged: updatePassphrase,
-            ),
-          ],
-
-          if (widget.allowLabel) ...[
-            const Gap(16),
-            SingleLineTextWidget(
-              label: 'Label',
-              hint: 'Required',
-              value: label,
-              onChanged: updateLabel,
-            ),
-          ],
-
-          if (_error != null) ...[
-            const Gap(16),
-            BBText(
-              _error!.toString(),
-              style: context.font.bodyMedium,
-              color: context.colour.onError,
-            ),
-          ],
-
           const Gap(16),
-          BBButton.big(
-            label: widget.submitLabel,
-            onPressed: onSubmit,
-            bgColor: context.colour.secondary,
-            textColor: context.colour.onPrimary,
+        ],
+
+        MnemonicSentenceWidget(
+          words: words,
+          language: widget.language,
+          onWordChanged: updateMnemonic,
+          allowAutoFillWords: widget.allowAutoFillWords,
+        ),
+
+        if (widget.allowPassphrase) ...[
+          const Gap(16),
+          SingleLineTextWidget(
+            label: 'Passphrase',
+            hint: 'Optional Passphrase',
+            value: passphrase,
+            onChanged: updatePassphrase,
           ),
         ],
-      ),
+
+        if (widget.allowLabel) ...[
+          const Gap(16),
+          SingleLineTextWidget(
+            label: 'Label',
+            hint: 'Required',
+            value: label,
+            onChanged: updateLabel,
+          ),
+        ],
+
+        if (_error != null) ...[const Gap(16), Text(_error!.toString())],
+
+        const Gap(16),
+        ElevatedButton(onPressed: onSubmit, child: Text(widget.submitLabel)),
+      ],
     );
   }
 }
@@ -174,6 +157,7 @@ class MnemonicWord extends StatefulWidget {
   final String word;
 
   const MnemonicWord({
+    super.key,
     this.language = bip39.Language.english,
     required this.index,
     required this.word,
@@ -199,77 +183,58 @@ class MnemonicWordState extends State<MnemonicWord> {
     final isValidWord = widget.language.isValid(widget.word);
     _controller.text = widget.word;
 
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: context.colour.secondary),
-        color: context.colour.onPrimary,
-      ),
-      height: 41,
-      child: Row(
-        children: [
-          Container(
-            height: 34,
-            width: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color:
-                  widget.word.isEmpty
-                      ? context.colour.secondary
-                      : isValidWord
-                      ? Colors.green
-                      : Colors.red,
+    return Row(
+      children: [
+        Container(
+          height: 34,
+          width: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isValidWord ? Colors.green : Colors.red,
 
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: BBText(
-              displayIndex,
-              style: context.font.headlineMedium,
-              color: context.colour.onPrimary,
-              textAlign: TextAlign.right,
-            ),
+            borderRadius: BorderRadius.circular(4),
           ),
-          const Gap(4),
-          Expanded(
-            child: TextField(
-              enableSuggestions: false,
-              autocorrect: false,
-              controller: _controller,
-              onChanged: (value) {
-                widget.onWordChanged((
-                  index: widget.index,
-                  word: _controller.text,
-                ));
-              },
-              focusNode: widget.focusNode,
-              clipBehavior: Clip.antiAliasWithSaveLayer,
-              onEditingComplete: widget.onComplete,
-              decoration: const InputDecoration(
-                contentPadding: EdgeInsets.only(right: 8),
-                border: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.transparent),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.transparent),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.transparent),
-                ),
+          child: Text(displayIndex),
+        ),
+        const Gap(4),
+        Expanded(
+          child: TextField(
+            enableSuggestions: false,
+            autocorrect: false,
+            controller: _controller,
+            onChanged: (value) {
+              widget.onWordChanged((
+                index: widget.index,
+                word: _controller.text,
+              ));
+            },
+            focusNode: widget.focusNode,
+            clipBehavior: Clip.antiAliasWithSaveLayer,
+            onEditingComplete: widget.onComplete,
+            decoration: const InputDecoration(
+              contentPadding: EdgeInsets.only(right: 8),
+              border: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.transparent),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.transparent),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.transparent),
               ),
             ),
           ),
-          if (_controller.text.isNotEmpty || isValidWord)
-            IconButton(
-              onPressed: () {
-                _controller.clear();
-                widget.onWordChanged((index: widget.index, word: ''));
-              },
-              icon: const Icon(Icons.close, size: 24),
-              padding: EdgeInsets.zero,
-            ),
-        ],
-      ),
+        ),
+        if (_controller.text.isNotEmpty || isValidWord)
+          IconButton(
+            onPressed: () {
+              _controller.clear();
+              widget.onWordChanged((index: widget.index, word: ''));
+            },
+            icon: const Icon(Icons.close, size: 24),
+            padding: EdgeInsets.zero,
+          ),
+      ],
     );
   }
 }
@@ -462,24 +427,12 @@ class MnemonicLengthDropdown extends StatelessWidget {
     return DropdownButton<bip39.MnemonicLength>(
       value: value,
       underline: const SizedBox(),
-      style: context.font.bodyMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        color: context.colour.secondary,
-      ),
-      dropdownColor: context.colour.onPrimary,
-      borderRadius: BorderRadius.circular(4),
       items:
           bip39.MnemonicLength.values
               .map(
                 (length) => DropdownMenuItem(
                   value: length,
-                  child: BBText(
-                    '${length.words} words',
-                    style: context.font.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: context.colour.secondary,
-                    ),
-                  ),
+                  child: Text('${length.words} words'),
                 ),
               )
               .toList(),
@@ -496,19 +449,7 @@ class _HintChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        height: 38,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
-          color: context.colour.onPrimary,
-          border: Border.all(color: context.colour.surface),
-        ),
-        child: Center(child: BBText(word, style: context.font.bodyLarge)),
-      ),
-    );
+    return InkWell(onTap: onTap, child: Text(word));
   }
 }
 
@@ -531,44 +472,11 @@ class SingleLineTextWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BBText(
-          label,
-          style: context.font.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: context.colour.secondary,
-            letterSpacing: 0,
-            fontSize: 14,
-          ),
-        ),
+        Text(label),
         const Gap(8),
-        Container(
-          decoration: BoxDecoration(
-            color: context.colour.onPrimary,
-            borderRadius: BorderRadius.circular(2.76),
-            border: Border.all(color: context.colour.surface, width: 0.69),
-            boxShadow: [
-              BoxShadow(
-                color: context.colour.surface,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: BBInputText(
-            value: value,
-            onChanged: onChanged,
-            style: context.font.bodySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-              color: context.colour.secondary,
-            ),
-            hintStyle: context.font.bodySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-              color: context.colour.surface,
-            ),
-            hint: hint,
-            hideBorder: true,
-          ),
+        TextField(
+          controller: TextEditingController(text: value),
+          onChanged: onChanged,
         ),
       ],
     );

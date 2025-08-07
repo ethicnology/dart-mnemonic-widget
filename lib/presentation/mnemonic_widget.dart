@@ -22,7 +22,7 @@ class MnemonicWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => MnemonicCubit(config),
+      create: (_) => MnemonicCubit(config)..initializeFocusListeners(),
       child: _MnemonicView(onSubmit: onSubmit),
     );
   }
@@ -51,14 +51,7 @@ class _MnemonicView extends StatelessWidget {
                 const Gap(16),
               ],
 
-              MnemonicSentenceWidget(
-                words: state.words,
-                language: state.config.language,
-                allowAutoFillWords: state.config.allowAutoFillWords,
-                onWordChanged:
-                    (index, word) =>
-                        context.read<MnemonicCubit>().updateWord(index, word),
-              ),
+              const MnemonicSentenceWidget(),
 
               if (state.config.allowPassphrase) ...[
                 const Gap(16),

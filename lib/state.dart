@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:mnemonic_widget/config.dart';
 
@@ -13,6 +14,8 @@ class MnemonicState with MnemonicStateMappable {
   final String label;
   final Exception? error;
   final MnemonicConfig config;
+  final int focusedIndex;
+  final List<FocusNode> focusNodes;
 
   const MnemonicState({
     required this.length,
@@ -21,7 +24,11 @@ class MnemonicState with MnemonicStateMappable {
     this.label = '',
     this.error,
     required this.config,
+    this.focusedIndex = 0,
+    this.focusNodes = const <FocusNode>[],
   });
 
   bool get isComplete => words.every((word) => word.isNotEmpty);
+  String get currentWord =>
+      focusedIndex < words.length ? words[focusedIndex] : '';
 }

@@ -1,42 +1,26 @@
-import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:mnemonic_widget/cubit.dart';
+import 'package:mnemonic_widget/state.dart';
 
 class MnemonicWordWidget extends StatefulWidget {
   final int index;
-  final String word;
-  final bip39.Language language;
-  final FocusNode focusNode;
-  final Function(int, String) onWordChanged;
-  final VoidCallback onComplete;
 
-  const MnemonicWordWidget({
-    super.key,
-    required this.index,
-    required this.word,
-    required this.language,
-    required this.focusNode,
-    required this.onWordChanged,
-    required this.onComplete,
-  });
+  const MnemonicWordWidget({super.key, required this.index});
 
   @override
-  State<MnemonicWordWidget> createState() => _MnemonicWordWidget();
+  State<MnemonicWordWidget> createState() => _MnemonicWordWidgetState();
 }
 
-class _MnemonicWordWidget extends State<MnemonicWordWidget> {
-  late final TextEditingController controller;
+class _MnemonicWordWidgetState extends State<MnemonicWordWidget> {
+  late TextEditingController controller;
 
   @override
   void initState() {
     super.initState();
-    controller = TextEditingController(text: widget.word);
-  }
-
-  @override
-  void didUpdateWidget(MnemonicWordWidget oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.word != widget.word) controller.text = widget.word;
+    final word = context.read<MnemonicCubit>().state.words[widget.index];
+    controller = TextEditingController(text: word);
   }
 
   @override
@@ -52,56 +36,77 @@ class _MnemonicWordWidget extends State<MnemonicWordWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isValidWord = widget.language.isValid(widget.word);
+    return BlocListener<MnemonicCubit, MnemonicState>(
+      listenWhen:
+          (previous, current) =>
+              previous.words[widget.index] != current.words[widget.index],
+      listener: (context, state) {
+        if (controller.text != state.words[widget.index]) {
+          controller.text = state.words[widget.index];
+        }
+      },
+      child: BlocBuilder<MnemonicCubit, MnemonicState>(
+        builder: (context, state) {
+          final cubit = context.read<MnemonicCubit>();
+          final word = state.words[widget.index];
+          final focusNode = state.focusNodes[widget.index];
+          final isValidWord = state.config.language.isValid(word);
 
-    return Row(
-      children: [
-        Container(
-          height: 34,
-          width: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color:
-                widget.word.isEmpty
-                    ? Colors.grey
-                    : isValidWord
-                    ? Colors.green
-                    : Colors.red,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            displayIndex,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        const Gap(4),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            focusNode: widget.focusNode,
-            onChanged: (value) => widget.onWordChanged(widget.index, value),
-            onEditingComplete: widget.onComplete,
-            enableSuggestions: false,
-            autocorrect: false,
-            decoration: InputDecoration(
-              enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
-              focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
-            ),
-          ),
-        ),
-        if (controller.text.isNotEmpty)
-          IconButton(
-            onPressed: () {
-              controller.clear();
-              widget.onWordChanged(widget.index, '');
-            },
-            icon: const Icon(Icons.close, size: 24),
-            padding: EdgeInsets.zero,
-          ),
-      ],
+          return Row(
+            children: [
+              Container(
+                height: 34,
+                width: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color:
+                      word.isEmpty
+                          ? Colors.grey
+                          : isValidWord
+                          ? Colors.green
+                          : Colors.red,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  displayIndex,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Gap(4),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  onChanged: (value) => cubit.updateWord(widget.index, value),
+                  onEditingComplete: () => cubit.focusNext(context),
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+              if (word.isNotEmpty)
+                IconButton(
+                  onPressed: () {
+                    controller.clear();
+                    cubit.updateWord(widget.index, '');
+                  },
+                  icon: const Icon(Icons.close, size: 24),
+                  padding: EdgeInsets.zero,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

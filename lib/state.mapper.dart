@@ -57,10 +57,30 @@ class MnemonicStateMapper extends ClassMapperBase<MnemonicState> {
     'config',
     _$config,
   );
+  static int _$focusedIndex(MnemonicState v) => v.focusedIndex;
+  static const Field<MnemonicState, int> _f$focusedIndex = Field(
+    'focusedIndex',
+    _$focusedIndex,
+    opt: true,
+    def: 0,
+  );
+  static List<FocusNode> _$focusNodes(MnemonicState v) => v.focusNodes;
+  static const Field<MnemonicState, List<FocusNode>> _f$focusNodes = Field(
+    'focusNodes',
+    _$focusNodes,
+    opt: true,
+    def: const <FocusNode>[],
+  );
   static bool _$isComplete(MnemonicState v) => v.isComplete;
   static const Field<MnemonicState, bool> _f$isComplete = Field(
     'isComplete',
     _$isComplete,
+    mode: FieldMode.member,
+  );
+  static String _$currentWord(MnemonicState v) => v.currentWord;
+  static const Field<MnemonicState, String> _f$currentWord = Field(
+    'currentWord',
+    _$currentWord,
     mode: FieldMode.member,
   );
 
@@ -72,7 +92,10 @@ class MnemonicStateMapper extends ClassMapperBase<MnemonicState> {
     #label: _f$label,
     #error: _f$error,
     #config: _f$config,
+    #focusedIndex: _f$focusedIndex,
+    #focusNodes: _f$focusNodes,
     #isComplete: _f$isComplete,
+    #currentWord: _f$currentWord,
   };
 
   static MnemonicState _instantiate(DecodingData data) {
@@ -83,6 +106,8 @@ class MnemonicStateMapper extends ClassMapperBase<MnemonicState> {
       label: data.dec(_f$label),
       error: data.dec(_f$error),
       config: data.dec(_f$config),
+      focusedIndex: data.dec(_f$focusedIndex),
+      focusNodes: data.dec(_f$focusNodes),
     );
   }
 
@@ -150,6 +175,8 @@ abstract class MnemonicStateCopyWith<$R, $In extends MnemonicState, $Out>
     implements ClassCopyWith<$R, $In, $Out> {
   ListCopyWith<$R, String, ObjectCopyWith<$R, String, String>> get words;
   MnemonicConfigCopyWith<$R, MnemonicConfig, MnemonicConfig> get config;
+  ListCopyWith<$R, FocusNode, ObjectCopyWith<$R, FocusNode, FocusNode>>
+  get focusNodes;
   $R call({
     bip39.MnemonicLength? length,
     List<String>? words,
@@ -157,6 +184,8 @@ abstract class MnemonicStateCopyWith<$R, $In extends MnemonicState, $Out>
     String? label,
     Exception? error,
     MnemonicConfig? config,
+    int? focusedIndex,
+    List<FocusNode>? focusNodes,
   });
   MnemonicStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -180,6 +209,13 @@ class _MnemonicStateCopyWithImpl<$R, $Out>
   MnemonicConfigCopyWith<$R, MnemonicConfig, MnemonicConfig> get config =>
       $value.config.copyWith.$chain((v) => call(config: v));
   @override
+  ListCopyWith<$R, FocusNode, ObjectCopyWith<$R, FocusNode, FocusNode>>
+  get focusNodes => ListCopyWith(
+    $value.focusNodes,
+    (v, t) => ObjectCopyWith(v, $identity, t),
+    (v) => call(focusNodes: v),
+  );
+  @override
   $R call({
     bip39.MnemonicLength? length,
     List<String>? words,
@@ -187,6 +223,8 @@ class _MnemonicStateCopyWithImpl<$R, $Out>
     String? label,
     Object? error = $none,
     MnemonicConfig? config,
+    int? focusedIndex,
+    List<FocusNode>? focusNodes,
   }) => $apply(
     FieldCopyWithData({
       if (length != null) #length: length,
@@ -195,6 +233,8 @@ class _MnemonicStateCopyWithImpl<$R, $Out>
       if (label != null) #label: label,
       if (error != $none) #error: error,
       if (config != null) #config: config,
+      if (focusedIndex != null) #focusedIndex: focusedIndex,
+      if (focusNodes != null) #focusNodes: focusNodes,
     }),
   );
   @override
@@ -205,6 +245,8 @@ class _MnemonicStateCopyWithImpl<$R, $Out>
     label: data.get(#label, or: $value.label),
     error: data.get(#error, or: $value.error),
     config: data.get(#config, or: $value.config),
+    focusedIndex: data.get(#focusedIndex, or: $value.focusedIndex),
+    focusNodes: data.get(#focusNodes, or: $value.focusNodes),
   );
 
   @override
